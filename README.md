@@ -106,7 +106,7 @@ Create a `.env` file in the project root. Do not commit this file.
 ``` env
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=your_mysql_password
+DB_PASSWORD=1098
 DB_NAME=content_engine
 
 GEMINI_API_KEY=your_gemini_api_key
