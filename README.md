@@ -109,10 +109,10 @@ DB_USER=root
 DB_PASSWORD=1098
 DB_NAME=content_engine
 
-GEMINI_API_KEY=your_gemini_api_key
-OPENAI_API_KEY=your_openai_api_key
+GEMINI_API_KEY=AQ.Ab8RN6KizY8eX1UbGqhmx8GIBbXo_g-lsGitOj9W8O6mFBrAlQyjis
+OPENAI_API_KEY=skproj-1DFn2NgVGSI3Jb6YaSK9Ok2MaxslMfR4zyMpdqwsVjeGw2C7_muajTp41pXSOQmOVnFm5FkhpYT3BlbkFJLeJxlGP_NFy4wkMStbTPSH0rgxybIOOANHokzBEFs5VeINVP6ODLzUWZ6u_XNAu63TkjKSyqgA
 
-SECRET_KEY=replace_with_a_long_random_secret
+SECRET_KEY="9973477190"
 ```
 
 The code reads the MySQL settings shown above. Gemini is used for prompt
