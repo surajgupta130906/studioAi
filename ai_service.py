@@ -1,4 +1,8 @@
+import base64
+import cloudinary
+import cloudinary.uploader
 import os
+import urllib.parse
 import httpx
 from google import genai
 from google.genai.errors import APIError
@@ -12,11 +16,11 @@ load_dotenv()
 # ==========================================
 
 def call_openai_prompt_fallback(meta_prompt: str) -> str:
-    """Fallback Tier 2: Uses OpenAI GPT-4o-mini if Gemini text models hit quota limits."""
+    """Fallback Tier 2: Uses OpenAI GPT-4o-mini if Gemini text models hit quota or fail."""
     try:
         openai_key = os.getenv("OPENAI_API_KEY")
         if not openai_key:
-            raise ValueError("OPENAI_API_KEY is missing from .env")
+            raise ValueError("OPENAI_API_KEY is missing from environment variables")
 
         client = OpenAI(api_key=openai_key)
         response = client.chat.completions.create(
@@ -49,48 +53,13 @@ def call_pollinations_prompt_fallback(meta_prompt: str) -> str:
     
     raise RuntimeError("All LLM prompt enhancers (Gemini, OpenAI, Pollinations) failed.")
 
-'''
+
 def call_gemini_with_fallback(client, meta_prompt: str) -> str:
-    """Fallback Tier 1: Tries Gemini models in order."""
+    """Fallback Tier 1: Tries valid, active Gemini models in order of performance."""
     models_to_try = [
         "gemini-2.5-flash",
         "gemini-2.0-flash",
         "gemini-1.5-flash"
-    ]
-
-    for model_name in models_to_try:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=meta_prompt,
-            )
-            if response and response.text:
-                return response.text.strip()
-        except APIError as e:
-            if e.code == 429 or "RESOURCE_EXHAUSTED" in str(e):
-                print(f"[Warning] Gemini quota limit hit for {model_name}. Trying next model...")
-                continue
-            else:
-                raise e
-        except Exception:
-            continue
-
-    print("[Warning] All Gemini text models exhausted. Switching to OpenAI GPT...")
-    try:
-        return call_openai_prompt_fallback(meta_prompt)
-    except Exception:
-        pass
-
-    print("[Warning] OpenAI failed. Switching to Pollinations text backup...")
-    return call_pollinations_prompt_fallback(meta_prompt)
-'''
-
-def call_gemini_with_fallback(client, meta_prompt: str) -> str:
-    """Fallback Tier 1: Tries current active Gemini models in order."""
-    models_to_try = [
-        "gemini-3.8-flash",
-        "gemini-3.6-flash",
-        "gemini-3.5-flash-lite"
     ]
 
     for model_name in models_to_try:
@@ -117,117 +86,339 @@ def call_gemini_with_fallback(client, meta_prompt: str) -> str:
     print("[Warning] OpenAI failed. Switching to Pollinations text backup...")
     return call_pollinations_prompt_fallback(meta_prompt)
 
+##########################################################
 def generate_enhanced_prompt(
-    product_name: str, 
-    product_description: str, 
-    category: str, 
-    style_theme: str, 
+    product_name: str,
+    product_description: str,
+    category: str,
+    style_theme: str,
     lighting_style: str
 ) -> str:
     """
-    Main exported function required by main.py to transform user inputs into 
-    an enhanced image generation prompt.
+    Build a detailed image prompt locally.
+    No external text API or API credits required.
     """
-    api_key = os.getenv("GEMINI_API_KEY")
-    meta_prompt = f"""You are an elite visual director and AI image prompt generator. Your task is to transform simple user inputs into a single, high-detail image generation prompt for Midjourney / Stable Diffusion / Flux / DALL-E.
 
---- USER INPUTS ---
-Subject/Name: {product_name}
-Category: {category}
-Theme/Style: {style_theme}
-Lighting: {lighting_style}
-Additional Details: {product_description}
+    subject = str(product_name or "Featured subject").strip()
+    description = str(product_description or "").strip()
+    category = str(category or "General").strip()
+    style = str(style_theme or "Modern").strip()
+    lighting = str(lighting_style or "Soft lighting").strip()
 
---- GENERATION RULES ---
-1. INTENT RECOGNITION:
-   - If Category/Subject is "Nature & Landscapes", "Architecture", or environmental scenery: Describe a wide-angle composition, horizon depth, atmospheric lighting, weather, and fine natural details. DO NOT add products, containers, bottles, models, or human artifacts unless explicitly requested.
-   - If Category/Subject is a retail product (e.g., Cosmetics, Electronics, Apparel): Describe studio product photography setup, surface textures, soft reflections, shadow depth, and display materials.
+    category_lower = category.lower()
 
-2. VISUAL DETAILS TO INCLUDE:
-   - Subject framing, background elements, lighting style ({lighting_style}), color palette, texture details, depth of field, and camera perspective.
-
-3. OUTPUT FORMAT:
-   - Output EXACTLY one paragraph containing the raw image prompt.
-   - DO NOT include intros, explanations, quote marks, markdown headers, or labels like "Prompt:"."""
-
-    if not api_key:
-        print("[Warning] GEMINI_API_KEY missing. Attempting OpenAI directly...")
-        return call_openai_prompt_fallback(meta_prompt)
-
-    client = genai.Client(api_key=api_key)
-    return call_gemini_with_fallback(client, meta_prompt)
-
-
-# ==========================================
-# 2. IMAGE GENERATION FALLBACKS
-# ==========================================
-
-def generate_image_with_gemini_imagen(prompt: str) -> str:
-    """Image Provider Tier 1: Gemini Imagen 3"""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY missing")
-
-    client = genai.Client(api_key=api_key)
-    result = client.models.generate_images(
-        model='imagen-3.0-generate-002',
-        prompt=prompt,
-        config=dict(
-            number_of_images=1,
-            output_mime_type="image/jpeg",
+    if any(word in category_lower for word in [
+        "nature", "landscape", "architecture", "scenery"
+    ]):
+        visual_direction = (
+            "Create an immersive environmental composition with "
+            "natural depth, atmospheric perspective, realistic "
+            "textures, balanced framing and detailed surroundings. "
+            "Use an appropriate camera perspective and avoid adding "
+            "unrequested products or human artifacts."
         )
-    )
-    for generated_image in result.generated_images:
-        return generated_image.image.image_bytes
-    raise Exception("Imagen failed to generate image bytes.")
+    else:
+        visual_direction = (
+            "Create professional commercial product photography. "
+            "Keep the main subject clearly visible and well-framed. "
+            "Emphasize realistic material textures, subtle reflections, "
+            "natural shadows, refined surfaces and depth of field."
+        )
+
+    prompt = f"""
+Create a high-quality, visually detailed image.
+
+SUBJECT:
+{subject}
+
+CATEGORY:
+{category}
+
+ADDITIONAL DETAILS:
+{description if description else "No additional details provided."}
+
+VISUAL STYLE:
+{style}
+
+LIGHTING:
+{lighting}
+
+VISUAL DIRECTION:
+{visual_direction}
+
+COMPOSITION:
+Use balanced composition, appropriate camera perspective,
+a coherent color palette, realistic details and professional
+visual presentation.
+
+QUALITY:
+High detail, clean rendering, realistic textures, sharp subject,
+visually appealing background.
+
+Avoid unwanted text, watermarks, distorted objects and
+unnecessary visual elements.
+"""
+
+    return " ".join(prompt.split())
+############################################################
+# ==========================================
+# 2. CLOUDFLARE IMAGE GENERATION + FALLBACK
+# ==========================================
+
+from io import BytesIO
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+import textwrap
 
 
-def generate_image_with_openai_dalle(prompt: str) -> str:
-    """Image Provider Tier 2: OpenAI DALL-E 3"""
-    openai_key = os.getenv("OPENAI_API_KEY")
-    if not openai_key:
-        raise ValueError("OPENAI_API_KEY missing")
-
-    client = OpenAI(api_key=openai_key)
-    response = client.images.generate(
-        model="dall-e-3",
-        prompt=prompt,
-        size="1024x1024",
-        quality="standard",
-        n=1,
-    )
-    return response.data[0].url
-
-
-def generate_image_with_pollinations(prompt: str) -> str:
-    """Image Provider Tier 3: Free Pollinations Flux Fallback"""
-    formatted_prompt = prompt.replace(" ", "%20")
-    image_url = f"https://pollinations.ai/p/{formatted_prompt}?width=1024&height=1024&seed=42&model=flux"
-    return image_url
-
-
-def generate_final_image(prompt: str) -> dict:
+def generate_image_with_cloudflare(
+    prompt: str,
+    width: int = 1024,
+    height: int = 1024
+) -> bytes:
     """
-    Exported function to generate images with sequential failover:
-    Gemini Imagen -> OpenAI DALL-E 3 -> Pollinations (Flux)
+    Generate an image using Cloudflare Workers AI.
+    Resize/crop the result to the requested aspect ratio.
     """
-    image_providers = [
-        ("Gemini Imagen 3", generate_image_with_gemini_imagen),
-        ("OpenAI DALL-E 3", generate_image_with_openai_dalle),
-        ("Pollinations Flux", generate_image_with_pollinations),
-    ]
 
-    for provider_name, provider_func in image_providers:
-        try:
-            print(f"[Info] Attempting image generation with {provider_name}...")
-            image_result = provider_func(prompt)
-            return {
-                "status": "success",
-                "provider": provider_name,
-                "result": image_result
-            }
-        except Exception as e:
-            print(f"[Warning] {provider_name} failed: {e}. Trying next provider...")
-            continue
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+    api_token = os.getenv("CLOUDFLARE_API_TOKEN")
 
-    raise RuntimeError("All image generation providers (Gemini, OpenAI, Pollinations) failed.")
+    if not account_id or not api_token:
+        raise ValueError("Cloudflare credentials are missing")
+
+    url = (
+        f"https://api.cloudflare.com/client/v4/accounts/"
+        f"{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    )
+
+    response = httpx.post(
+        url,
+        headers={
+            "Authorization": f"Bearer {api_token}",
+            "Content-Type": "application/json"
+        },
+        json={
+            "prompt": prompt,
+            "steps": 4
+        },
+        timeout=120.0
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("success") is False:
+        raise RuntimeError(
+            f"Cloudflare generation failed: {data.get('errors')}"
+        )
+
+    image_data = (data.get("result") or {}).get("image")
+
+    if not image_data:
+        raise RuntimeError("Cloudflare returned no image data")
+
+    image_bytes = base64.b64decode(image_data)
+
+    # Preserve the existing aspect-ratio options.
+    with Image.open(BytesIO(image_bytes)) as generated:
+        generated = generated.convert("RGB")
+        generated = ImageOps.fit(
+            generated,
+            (width, height),
+            method=Image.Resampling.LANCZOS
+        )
+
+        output = BytesIO()
+        generated.save(output, format="PNG")
+
+    return output.getvalue()
+
+
+def generate_placeholder_image(
+    prompt: str,
+    width: int = 1024,
+    height: int = 1024,
+    reason: str = "Image generation temporarily unavailable"
+) -> bytes:
+    """
+    Create a local demonstration placeholder using Pillow.
+    No external API or image credits are required.
+    """
+
+    image = Image.new("RGB", (width, height), "#101827")
+    draw = ImageDraw.Draw(image)
+
+    title_font = ImageFont.load_default(size=42)
+    heading_font = ImageFont.load_default(size=27)
+    body_font = ImageFont.load_default(size=19)
+    small_font = ImageFont.load_default(size=15)
+
+    # Decorative background elements.
+    draw.rounded_rectangle(
+        (width * 0.08, height * 0.08, width * 0.92, height * 0.92),
+        radius=30,
+        outline="#475569",
+        width=3
+    )
+
+    draw.ellipse(
+        (width * 0.72, height * 0.12,
+         width * 0.88, height * 0.28),
+        fill="#263b59"
+    )
+
+    center_x = width // 2
+
+    draw.text(
+        (center_x, int(height * 0.27)),
+        "StudioAI",
+        fill="#fbbf24",
+        font=title_font,
+        anchor="mm"
+    )
+
+    draw.text(
+        (center_x, int(height * 0.39)),
+        "DEMO IMAGE",
+        fill="#e2e8f0",
+        font=heading_font,
+        anchor="mm"
+    )
+
+    draw.text(
+        (center_x, int(height * 0.47)),
+        "Your generation request was received.",
+        fill="#cbd5e1",
+        font=body_font,
+        anchor="mm"
+    )
+
+    # Show a shortened version of the user's prompt.
+    prompt_text = textwrap.fill(
+        prompt[:180],
+        width=45
+    )
+
+    draw.multiline_text(
+        (center_x, int(height * 0.59)),
+        prompt_text,
+        fill="#94a3b8",
+        font=small_font,
+        anchor="mm",
+        align="center",
+        spacing=8
+    )
+
+    draw.rounded_rectangle(
+        (
+            width * 0.20,
+            height * 0.75,
+            width * 0.80,
+            height * 0.83
+        ),
+        radius=15,
+        fill="#263b59"
+    )
+
+    draw.text(
+        (center_x, int(height * 0.79)),
+        "Placeholder • API unavailable",
+        fill="#fbbf24",
+        font=small_font,
+        anchor="mm"
+    )
+
+    output = BytesIO()
+    image.save(output, format="PNG")
+
+    return output.getvalue()
+
+
+def upload_to_cloudinary(image_bytes: bytes) -> str:
+    """Upload image bytes and return the permanent HTTPS URL."""
+
+    cloud_name = os.getenv("CLOUDINARY_CLOUD_NAME")
+    api_key = os.getenv("CLOUDINARY_API_KEY")
+    api_secret = os.getenv("CLOUDINARY_API_SECRET")
+
+    if not all([cloud_name, api_key, api_secret]):
+        raise ValueError("Cloudinary environment variables are missing")
+
+    cloudinary.config(
+        cloud_name=cloud_name,
+        api_key=api_key,
+        api_secret=api_secret,
+        secure=True
+    )
+
+    result = cloudinary.uploader.upload(
+        image_bytes,
+        folder="studioai/generated",
+        resource_type="image"
+    )
+
+    secure_url = result.get("secure_url")
+
+    if not secure_url:
+        raise RuntimeError("Cloudinary did not return a secure URL")
+
+    return secure_url
+
+
+def generate_final_image(
+    prompt: str,
+    width: int = 1024,
+    height: int = 1024
+) -> dict:
+    """
+    Primary: Cloudflare Workers AI.
+    Fallback: Locally generated Pillow placeholder.
+    Storage: Cloudinary.
+
+    Returns the same structure expected by main.py.
+    """
+
+    image_bytes = None
+    successful_provider = None
+    is_placeholder = False
+
+    try:
+        print("[Info] Generating image with Cloudflare Workers AI...")
+
+        image_bytes = generate_image_with_cloudflare(
+            prompt,
+            width,
+            height
+        )
+
+        successful_provider = "Cloudflare Workers AI - FLUX.1 Schnell"
+
+        print("[Success] Cloudflare image generated")
+
+    except Exception as e:
+        print(f"[Warning] Cloudflare image generation failed: {e}")
+        print("[Info] Creating local placeholder image...")
+
+        image_bytes = generate_placeholder_image(
+            prompt,
+            width,
+            height
+        )
+
+        successful_provider = "Pillow Placeholder"
+        is_placeholder = True
+
+        print("[Success] Local placeholder created")
+
+    # Upload either the real image or placeholder.
+    cloudinary_url = upload_to_cloudinary(image_bytes)
+
+    print("[Success] Image uploaded to Cloudinary")
+
+    return {
+        "status": "success",
+        "provider": successful_provider,
+        "result": cloudinary_url,
+        "is_placeholder": is_placeholder
+    }

@@ -20,3 +20,8 @@ __pycache__/
 # IDE Settings
 .vscode/
 .idea/
+
+# Local backup files
+*_backup.py
+*_before_*.py
+*.backup

@@ -9,7 +9,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
                     <div id="logged-in-view" class="dropdown" style="display: none;">
                         <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3" type="button" data-bs-toggle="dropdown">
                             <div class="avatar-circle" id="user-avatar-initials">A</div>
-                            <span id="user-display-name">Alex Morgan</span>
+                            <span id="user-display-name">Suraj Gupta</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow border-secondary">
                             <li><a class="dropdown-item" href="#" onclick="showSection('profile')"><i class="bi bi-person me-2"></i> Account Details</a></li>
@@ -54,29 +54,74 @@
         </div>
     </nav>
 
-    <!-- Hero Banner -->
-    <div class="hero-banner">
-        <div class="container text-center">
-            <h1 class="display-5 fw-bold gradient-title mb-2">Enterprise Visual Prompt Engine</h1>
-            <p class="text-secondary lead mb-3">Transform natural concepts into camera-ready photographic visual renders.</p>
-            <button class="btn btn-sparkle" onclick="showSection('explore')">
-                <i class="bi bi-stars me-2"></i> Explore 10+ Demo Prompts
-            </button>
+
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="container text-center">
+
+        <div class="hero-eyebrow">
+            <i class="bi bi-stars me-2"></i>
+            AI-POWERED CREATIVE WORKSPACE
         </div>
+
+        <h1 class="display-4 fw-bold gradient-title hero-heading mb-3">
+            Turn Your Ideas Into Visual Experiences
+        </h1>
+
+        <p class="hero-subtitle mx-auto mb-4">
+            Create stunning visual concepts with intelligent prompt
+            enhancement and AI-powered image generation.
+        </p>
+
+        <button class="btn btn-sparkle" onclick="showSection('explore')">
+            <i class="bi bi-stars me-2"></i>
+            Explore Demo Prompts
+            <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+
+     <!--   <div class="hero-features mt-4">
+            <span><i class="bi bi-magic"></i> Smart Prompt Enhancement</span>
+            <span><i class="bi bi-image"></i> AI Image Generation</span>
+            <span><i class="bi bi-cloud-check"></i> Cloud Image Storage</span>
+        </div>  -->
+
+        <div class="hero-features mt-4">
+    <span style="display:block; margin-bottom:25px;">
+        <i class="bi bi-magic"></i> Smart Prompt Enhancement
+    </span>
+
+    <span style="display:block; margin-bottom:25px;">
+        <i class="bi bi-image"></i> AI Image Generation
+    </span>
+
+    <span style="display:block; margin-bottom:25px;">
+        <i class="bi bi-cloud-check"></i> Cloud Image Storage
+    </span>
+</div>
+
     </div>
+</div>
+
 
     <!-- Main Container -->
     <div class="container py-4">
-        
+
         <!-- Generator Section -->
         <div id="generator-section" class="row g-4">
             <div class="col-lg-5">
                 <div class="card p-4 shadow-sm">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0 text-white"><i class="bi bi-sliders me-2"></i> Parameters</h5>
+                   <!--     <h5 class="mb-0 text-white"><i class="bi bi-sliders me-2"></i> Parameters</h5>  --->
+                   <div>
+    <span class="panel-eyebrow">CREATE YOUR VISUAL</span>
+    <h5 class="mb-0 text-white mt-1">
+        <i class="bi bi-sliders me-2"></i> Generation Settings
+    </h5>
+</div>
                         <button class="btn btn-sm btn-outline-info rounded-pill" onclick="applySuggestion()"><i class="bi bi-lightbulb"></i> Auto Suggest</button>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label small text-secondary">Subject / Item Name</label>
                         <input type="text" id="product_name" class="form-control" placeholder="e.g., Deep Space Nebula Fjord">
@@ -138,7 +183,18 @@
 
             <div class="col-lg-7">
                 <div class="card p-4 shadow-sm min-vh-50">
-                    <h5 class="mb-3"><i class="bi bi-eye me-2"></i> Live Output View</h5>
+           <!--         <h5 class="mb-3"><i class="bi bi-eye me-2"></i> Live Output View</h5>  -->
+           <div class="output-heading mb-4">
+    <div>
+        <span class="panel-eyebrow">YOUR CREATION</span>
+        <h5 class="mb-0 mt-1">
+            <i class="bi bi-eye me-2"></i> Live Output
+        </h5>
+    </div>
+    <span class="output-indicator">
+        <span class="status-dot"></span> Ready
+    </span>
+</div>
                     <div id="placeholder-view" class="text-center py-5 text-muted">
                      <i class="bi bi-image fs-1 studio-placeholder-icon"></i>
                  <p class="mt-2 mb-0 studio-description-text">Fill in parameters and click <span class="text-highlight">generate</span> to render AI visual photography.</p>
@@ -165,59 +221,171 @@
                 </div>
             </div>
         </div>
+<!------------------------->
 
-        <!-- Dedicated User Profile Section -->
-        <div id="profile-section" style="display: none;">
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6">
-                    <div class="card p-4 shadow-sm">
-                        <div class="text-center mb-4">
-                            <div class="avatar-circle mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;" id="profile-large-avatar">A</div>
-                            <h4 class="fw-bold text-white mb-1" id="profile-user-name">Alex Morgan</h4>
-                            <p class="text-muted small mb-0" id="profile-user-email">alex@studioai.com</p>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-2">Enterprise Plan</span>
+
+<!-- Dedicated User Profile Section -->
+<div id="profile-section" class="profile-dashboard" style="display: none;">
+
+    <div class="profile-heading">
+        <span class="profile-eyebrow">ACCOUNT CENTER</span>
+        <h2>Personal <span>Workspace</span></h2>
+        <p>Manage your identity and account information.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+
+            <div class="profile-main-card">
+
+                <!-- Profile Header -->
+                <div class="profile-hero">
+                    <div class="profile-avatar-glow">
+                        <div class="avatar-circle profile-avatar-large" id="profile-large-avatar">
+                            U
                         </div>
+                    </div>
 
-                        <form onsubmit="saveProfileUpdate(event)">
-                            <div class="mb-3">
-                                <label class="form-label small text-secondary">Full Name</label>
-                                <input type="text" id="edit_profile_name" class="form-control" value="">
-                            </div>
+                    <div class="profile-identity">
+                        <span class="profile-status">
+                            <span class="status-dot"></span>
+                            AUTHENTICATED ACCOUNT
+                        </span>
 
-                            <div class="mb-3">
-                                <label class="form-label small text-secondary">Email Address</label>
-                                <input type="email" id="edit_profile_email" class="form-control" disabled value="">
-                            </div>
+                        <h3 id="profile-user-name">User</h3>
 
-                            <button type="submit" class="btn btn-primary w-100 rounded-pill mb-4"><i class="bi bi-check-circle me-1"></i> Save Changes</button>
-                        </form>
-
-                        <div class="border-top border-secondary pt-3">
-                            <h6 class="text-secondary small fw-bold mb-3">ACCOUNT DETAILS</h6>
-                            <div class="list-group list-group-flush border border-secondary rounded overflow-hidden">
-                                <div class="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
-                                    <span>API Tier</span>
-                                    <span class="badge bg-success">Active Standard</span>
-                                </div>
-                                <div class="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
-                                    <span>Generation Credits</span>
-                                    <span class="text-info fw-bold">Unlimited</span>
-                                </div>
-                                <div class="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
-                                    <span>Member Since</span>
-                                    <span class="text-muted" id="profile-member-since">Oct 2026</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 text-center">
-                            <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="handleLogout()"><i class="bi bi-box-arrow-right me-1"></i> Sign Out of Account</button>
+                        <div class="profile-email-display">
+                            <i class="bi bi-envelope-at"></i>
+                            <span id="profile-user-email">user@example.com</span>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
+                <div class="profile-divider"></div>
+
+                <!-- Personal Information -->
+                <div class="profile-content">
+
+                    <div class="profile-section-heading">
+                        <div>
+                            <span class="profile-eyebrow">YOUR DETAILS</span>
+                            <h5>Personal Information</h5>
+                        </div>
+                        <i class="bi bi-person-vcard profile-heading-icon"></i>
+                    </div>
+
+                    <form onsubmit="saveProfileUpdate(event)">
+
+                        <div class="profile-field">
+                            <label for="edit_profile_name">
+                                <i class="bi bi-person"></i>
+                                Display Name
+                            </label>
+                            <input
+                                type="text"
+                                id="edit_profile_name"
+                                class="form-control profile-input"
+                                placeholder="Enter your name"
+                                maxlength="100"
+                                required
+                            >
+                            <small>Your name displayed across StudioAI.</small>
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="edit_profile_email">
+                                <i class="bi bi-envelope"></i>
+                                Account Email
+                            </label>
+
+                            <div class="profile-email-field">
+                                <input
+                                    type="email"
+                                    id="edit_profile_email"
+                                    class="form-control profile-input"
+                                    disabled
+                                >
+                                <span class="email-lock-icon">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                            </div>
+
+                            <small>Your registered email is protected and cannot be changed here.</small>
+                        </div>
+
+                        <button type="submit" class="profile-save-btn">
+                            <i class="bi bi-check2-circle"></i>
+                            Save Profile Changes
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+
+                    </form>
+
+                    <!-- Account Information -->
+                    <div class="profile-divider"></div>
+
+                    <div class="profile-section-heading">
+                        <div>
+                            <span class="profile-eyebrow">ACCOUNT OVERVIEW</span>
+                            <h5>Account Information</h5>
+                        </div>
+                        <i class="bi bi-shield-check profile-heading-icon"></i>
+                    </div>
+
+                    <div class="profile-info-grid">
+
+                        <div class="profile-info-item">
+                            <div class="profile-info-icon">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <div>
+                                <small>Account Type</small>
+                                <strong>Personal Account</strong>
+                            </div>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <div class="profile-info-icon">
+                                <i class="bi bi-calendar3"></i>
+                            </div>
+                            <div>
+                                <small>Member Since</small>
+                                <strong id="profile-member-since">Loading...</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Sign Out -->
+                    <div class="profile-logout-area">
+                        <div>
+                            <strong>Leaving StudioAI?</strong>
+                            <small>Sign out securely from your account.</small>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="profile-logout-btn"
+                            onclick="handleLogout()"
+                        >
+                            <i class="bi bi-box-arrow-right"></i>
+                            Sign Out
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="profile-footer-note">
+                <i class="bi bi-shield-lock"></i>
+                Your account information is securely managed by StudioAI.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!------>
         <!-- Explore Section -->
         <div id="explore-section" class="mt-2" style="display: none;">
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -281,20 +449,79 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer py-3 text-center text-muted border-top border-secondary mt-auto">
-        <div class="container d-flex justify-content-between align-items-center">
-            <small>&copy; 2026 StudioAI Engine Inc. All rights reserved.</small>
-            <div>
-                <a href="#" class="text-muted me-3 text-decoration-none small">Privacy Policy</a>
-                <a href="#" class="text-muted text-decoration-none small">Terms of Service</a>
+
+
+
+<!-- Developer Footer -->
+<footer class="footer">
+    <div class="container py-5">
+
+        <div class="row gy-4 align-items-start">
+
+            <div class="col-md-7">
+                <h5 class="developer-heading">
+                    Designed & Developed by
+                </h5>
+
+                <h3 class="developer-name">
+                    Suraj Kumar
+                </h3>
+
+                <p class="developer-role">
+                    Computer Science Student | Aspiring Software Developer
+                </p>
+
+                <p class="developer-description">
+                    I enjoy building practical software solutions,
+                    exploring new technologies, and solving complex
+                    problems. StudioAI is one of my projects exploring
+                    AI-powered image generation and backend development.
+                </p>
             </div>
+
+            <div class="col-md-5">
+                <h6 class="developer-contact-heading">
+                    CONNECT WITH ME
+                </h6>
+
+                <div class="developer-social-links">
+
+                    <a href="https://github.com/surajgupta130906"
+                       target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-github"></i>
+                        <span>GitHub  </span>
+                    </a>
+
+
+         <a href="https://www.linkedin.com/in/suraj-kumar1309/"
+   target="_blank"
+   rel="noopener noreferrer">
+    <i class="bi bi-linkedin"></i>
+    <span>LinkedIn</span>
+</a>
+
+                    <a href="mailto:surajgupta130906@gmail.com">
+                        <i class="bi bi-envelope"></i>
+                        <span>Email  </span>
+                    </a>
+
+                </div>
+            </div>
+
         </div>
-    </footer>
+
+        <div class="developer-footer-bottom">
+            <small>© 2026 StudioAI Engine. All rights reserved.</small>
+            <small>Built with curiosity, creativity & code.</small>
+        </div>
+
+    </div>
+</footer>
+
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Custom JavaScript -->
-    <script src="script.js"></script>
+   <script src="/static/script.js"></script>
 </body>
 </html>

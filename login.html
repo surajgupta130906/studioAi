@@ -9,7 +9,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css">
+     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="d-flex align-items-center justify-content-center py-5">
 
@@ -23,7 +23,7 @@
 
         <div class="card p-4 shadow-lg">
             <h4 class="fw-bold mb-3 text-center text-white" id="page-auth-title">Sign In</h4>
-            
+
             <form id="standaloneAuthForm" onsubmit="executeAuthentication(event)">
                 <div class="mb-3" id="signup-name-field" style="display: none;">
                     <label class="form-label small text-secondary">Full Name</label>
@@ -46,16 +46,16 @@
             </form>
 
             <div class="text-center border-top border-secondary pt-3 mt-2">
-              <!--  <small class="text-muted" id="auth-switch-text">Don't have an account? 
+              <!--  <small class="text-muted" id="auth-switch-text">Don't have an account?
                     <a href="#" onclick="toggleAuthView()" class="text-primary text-decoration-none fw-bold">Sign Up</a>
                 </small> -->
                 <small class="auth-prompt-text" id="auth-switch-text">
-  Don't have an account? 
+  Don't have an account?
   <a href="#" id="auth-switch-link" class="auth-prompt-link">Sign Up</a>
 </small>
             </div>
         </div>
-        
+
         <div class="text-center mt-3">
           <a href="index.html" class="back-studio-link text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Studio Engine</a>
         </div>
@@ -66,30 +66,31 @@
 
     function toggleAuthView() {
         isSignUpMode = !isSignUpMode;
-        
+
         // Toggle UI fields
         document.getElementById('signup-name-field').style.display = isSignUpMode ? 'block' : 'none';
         document.getElementById('page-auth-title').innerText = isSignUpMode ? 'Create Account' : 'Sign In';
-        document.getElementById('auth-submit-btn').innerHTML = isSignUpMode 
-            ? '<i class="bi bi-person-plus me-1"></i> Register Account' 
+        document.getElementById('auth-submit-btn').innerHTML = isSignUpMode
+            ? '<i class="bi bi-person-plus me-1"></i> Register Account'
             : '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In';
-        
-        document.getElementById('auth-switch-text').innerHTML = isSignUpMode 
+
+        document.getElementById('auth-switch-text').innerHTML = isSignUpMode
             ? 'Already have an account? <a href="#" onclick="toggleAuthView()" class="text-primary text-decoration-none fw-bold">Sign In</a>'
             : 'Don\'t have an account? <a href="#" onclick="toggleAuthView()" class="text-primary text-decoration-none fw-bold">Sign Up</a>';
     }
 
     async function executeAuthentication(event) {
         event.preventDefault();
-        
+
         const email = document.getElementById('auth_email_address').value.trim();
         const password = document.getElementById('auth_user_password').value.trim();
         const username = document.getElementById('auth_full_name') ? document.getElementById('auth_full_name').value.trim() : '';
-        
-        const API_BASE = "http://127.0.0.1:8000";
+
+       // const API_BASE = "http://127.0.0.1:8000";
+       const API_BASE = window.location.origin;
         const endpoint = isSignUpMode ? `${API_BASE}/register` : `${API_BASE}/login`;
-        
-        const payload = isSignUpMode 
+
+        const payload = isSignUpMode
             ? { username: username || email.split('@')[0], email: email, password: password }
             : { email: email, password: password };
 
@@ -115,9 +116,9 @@
                 // Save JWT bearer token and user email for session verification
                 sessionStorage.setItem('access_token', result.access_token);
                 sessionStorage.setItem('active_user_email', result.user.email);
-                
+
                 // Redirect to main dashboard
-                window.location.href = 'index.html';
+                window.location.href = '/';
             }
 
         } catch (err) {
@@ -125,6 +126,11 @@
             alert("Unable to reach backend server. Ensure FastAPI is running on port 8000.");
         }
     }
+
+    document.getElementById('auth-switch-link').addEventListener('click', function(event) {
+    event.preventDefault();
+    toggleAuthView();
+});
 </script>
 </body>
 </html>
