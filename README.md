@@ -106,13 +106,13 @@ Create a `.env` file in the project root. Do not commit this file.
 ``` env
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=1098
+DB_PASSWORD=mysql_password
 DB_NAME=content_engine
 
-GEMINI_API_KEY=AQ.Ab8RN6KizY8eX1UbGqhmx8GIBbXo_g-lsGitOj9W8O6mFBrAlQyjis
-OPENAI_API_KEY=skproj-1DFn2NgVGSI3Jb6YaSK9Ok2MaxslMfR4zyMpdqwsVjeGw2C7_muajTp41pXSOQmOVnFm5FkhpYT3BlbkFJLeJxlGP_NFy4wkMStbTPSH0rgxybIOOANHokzBEFs5VeINVP6ODLzUWZ6u_XNAu63TkjKSyqgA
+GEMINI_API_KEY=gemini_api_key
+OPENAI_API_KEY=openai_api_key
 
-SECRET_KEY="9973477190"
+SECRET_KEY=strong_random_secret
 ```
 
 The code reads the MySQL settings shown above. Gemini is used for prompt
