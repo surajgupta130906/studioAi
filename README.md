@@ -1,248 +1,217 @@
-# StudioAI -- AI Product Image Generator
+# StudioAI — AI Product Image Generator
 
-StudioAI is a web-based AI product-image concept generator built with
-**FastAPI, Python, MySQL, HTML, CSS, and JavaScript**. Users can create
-an account, submit product details, choose visual settings, and track
-image-generation jobs.
+Create professional product visuals from text descriptions with **StudioAI**, a web-based image generation application built with FastAPI, Python, and Cloudflare Workers AI.
 
-> **Project status:** Source code is available on GitHub. This README
-> describes the current repository implementation; a public production
-> deployment is not yet configured.
+StudioAI lets users describe a product or visual concept, customize its appearance, and generate an image through a simple web interface. Generated assets are stored in the cloud and organized in a personal generation history.
+
+<p align="center">
+  <a href="https://studioai-2q8x.onrender.com/"><strong>Live Demo</strong></a>
+  &nbsp; • &nbsp;
+  <a href="https://github.com/surajgupta130906/studioAi"><strong>GitHub Repository</strong></a>
+</p>
+
+---
+
+## Overview
+
+StudioAI combines a lightweight frontend with a Python backend and external AI and cloud services to provide an end-to-end image generation workflow.
+
+Users can enter a subject, provide additional details, choose visual settings, and submit a generation request. The backend enhances the prompt, processes the image-generation job, stores the resulting image, and makes it available in the user's workspace.
 
 ## Features
 
--   User registration and login
--   Password hashing and JWT-based authentication
--   Product image job submission
--   Product name and description input
--   Category, visual theme, lighting style, and aspect-ratio options
--   Background job processing with status tracking
--   Generation history retrieval and deletion
--   FastAPI health-check endpoint
--   AI-assisted prompt enhancement using Google Gemini, with OpenAI and
-    Pollinations text fallbacks in the current service code
+- **AI Image Generation:** Generate visual assets using Cloudflare Workers AI with the FLUX.1 Schnell model.
+- **Prompt Enhancement:** Automatically build detailed image prompts from the subject, description, category, visual theme, and lighting preferences.
+- **Custom Generation Settings:** Choose categories, visual themes, lighting styles, and aspect ratios.
+- **User Authentication:** Register, sign in, and access protected application features using JWT authentication.
+- **Personal Workspace:** View generated assets and access previous generation results.
+- **Generation History:** Review, filter, and delete previously generated images.
+- **Image Storage:** Store generated images in Cloudinary and retrieve them through secure URLs.
+- **Background Processing:** Process image-generation requests asynchronously and track job status.
+- **Fallback Handling:** Generate a local placeholder image using Pillow if the Cloudflare image-generation service fails.
 
-## Tech Stack
+## Technology Stack
 
-  Layer                                            Technology
-  ------------------------------------------------ -----------------------------------
-  Backend                                          Python, FastAPI, Uvicorn
-  Database                                         MySQL
-  AI prompt enhancement                            Google Gemini API
-  Prompt fallback providers                        OpenAI API, Pollinations text API
-  Image URL provider in current `/generate` flow   Pollinations
-  Frontend                                         HTML, CSS, JavaScript
-  Authentication                                   JWT, Passlib/Bcrypt
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML, CSS, JavaScript, Bootstrap 5 |
+| Backend | Python, FastAPI |
+| Database | MySQL-compatible database / TiDB Cloud |
+| Image Generation | Cloudflare Workers AI — FLUX.1 Schnell |
+| Image Processing | Pillow |
+| Image Storage | Cloudinary |
+| Authentication | JWT, bcrypt |
+| Deployment | Render |
 
-## How the current generation flow works
+## Application Workflow
 
-1.  The user submits product details and visual preferences.
-2.  FastAPI creates a job record in MySQL.
-3.  A background task enhances the prompt using the configured
-    text-generation provider.
-4.  The current job-processing function constructs a Pollinations image
-    URL and saves it with the completed job.
-5.  The frontend can poll the job endpoint and display the result.
+1. A user signs in and submits an image-generation request.
+2. The frontend sends the request to the FastAPI backend.
+3. The backend creates a generation job and stores its initial status.
+4. The prompt is enhanced using the submitted product and visual settings.
+5. Cloudflare Workers AI generates the image.
+6. If image generation fails, the backend creates a placeholder image using Pillow.
+7. The resulting image is uploaded to Cloudinary.
+8. The image URL, enhanced prompt, and completed job status are saved in the database.
+9. The frontend displays the result and makes it available in generation history.
 
-**Implementation note:** Although `ai_service.py` contains Gemini Imagen
-and DALL·E image-provider functions, the current `/generate` background
-task in `main.py` builds a Pollinations image URL directly. It does not
-currently call the `generate_final_image()` provider chain. The README
-intentionally documents the code path that is currently wired into the
-API.
+## Project Structure
 
-## Repository structure
-
-``` text
-studioAi/
-├── main.py             # FastAPI app, authentication and generation endpoints
-├── ai_service.py       # Prompt enhancement and image-provider helper functions
-├── auth.py             # Password hashing and JWT utilities
-├── database.py         # MySQL connection helper
-├── index.html          # Main frontend page
-├── login.html          # Login/register interface
-├── script.js           # Frontend interactions and API calls
-├── style.css           # Frontend styles
-├── requirements.txt    # Python dependencies
-└── README.md
+```text
+studioai/
+│
+├── main.py                 # FastAPI application and API routes
+├── ai_service.py           # Prompt enhancement and image generation
+├── auth.py                 # JWT authentication and password hashing
+├── database.py             # Database connection configuration
+│
+├── index.html              # Main application interface
+├── login.html              # Login and registration interface
+│
+├── static/
+│   ├── style.css           # Application styling
+│   └── script.js           # Frontend functionality
+│
+├── requirements.txt        # Python dependencies
+├── README.md
+└── .gitignore
 ```
 
-## Run locally
+## API Endpoints
+
+The backend exposes REST API endpoints for authentication, image generation, and generation-history management.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/register` | Register a new user |
+| POST | `/login` | Authenticate a user |
+| POST | `/token` | OAuth2-compatible token endpoint |
+| POST | `/logout` | Log out and blacklist the current token |
+| GET | `/users/me` | Retrieve current user information |
+| PUT | `/users/me` | User profile update endpoint |
+| POST | `/generate` | Submit an image-generation request |
+| GET | `/history` | Retrieve the user's generation history |
+| GET | `/jobs/{job_id}` | Check generation-job status |
+| DELETE | `/history/{job_id}` | Delete a generation-history item |
+| GET | `/health` | Check application health |
+
+Interactive API documentation is available at `/docs` when the application is running.
+
+## Local Setup
 
 ### 1. Clone the repository
 
-``` bash
+```bash
 git clone https://github.com/surajgupta130906/studioAi.git
 cd studioAi
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-**Windows PowerShell**
-
-``` powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+```bash
+python -m venv venv
 ```
 
-**macOS / Linux**
+Activate it:
 
-``` bash
-python3 -m venv .venv
-source .venv/bin/activate
+**Linux / macOS**
+```bash
+source venv/bin/activate
+```
+
+**Windows**
+```powershell
+venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
 
-``` bash
-python -m pip install --upgrade pip
+```bash
 pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root. Do not commit this file.
+Create a `.env` file in the project root directory.
 
-``` env
+Add the following configuration using your own credentials:
+
+```env
+# Database
 DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=[REDACTED]
+DB_PORT=3306
+DB_USER=***************
+DB_PASSWORD=***************
 DB_NAME=content_engine
-GEMINI_API_KEY=[REDACTED]
-OPENAI_API_KEY=[REDACTED]
-SECRET_KEY=[REDACTED]
+DB_SSL_CA=/etc/ssl/certs/ca-certificates.crt
+
+# Authentication
+SECRET_KEY=********************
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+# Cloudflare Workers AI
+CLOUDFLARE_ACCOUNT_ID=*************************
+CLOUDFLARE_API_TOKEN=***************************
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=***************************
+CLOUDINARY_API_KEY=*****************
+CLOUDINARY_API_SECRET=******************
 ```
 
-The code reads the MySQL settings shown above. Gemini is used for prompt
-enhancement when configured; the current prompt-enhancement code can
-fall back to OpenAI and then Pollinations. Keep provider keys private.
-Only configure providers you intend to use.
+Generate a secure JWT secret key with:
 
-**Important:** Check `auth.py` for the exact JWT secret configuration
-before deployment. If it currently contains a hard-coded secret, move it
-to an environment variable before making the application public.
-
-### 5. Set up MySQL
-
-Create a MySQL database named `content_engine` (or change `DB_NAME` to
-match your database).
-
-The application expects tables for users, generation jobs, and revoked
-tokens. The SQL schema is not included in the current repository, so
-create/export the schema from your working local database before
-deployment. At minimum, verify that the tables and columns used by
-`main.py` exist:
-
--   `users`: `id`, `username`, `email`, `hashed_password`, `created_at`
--   `jobs`: `id`, `product_name`, `product_description`, `category`,
-    `style_theme`, `aspect_ratio`, `lighting_style`, `status`,
-    `enhanced_prompt`, `result_url`, `error_message`, `created_at`
--   `token_blacklist`: `id`, `token`
-
-Use the exact column types, indexes, defaults, and constraints from your
-working database where available. Do not assume this abbreviated
-checklist is a production migration script.
-
-### 6. Start the application
-
-``` bash
-uvicorn main:app --reload
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Open:
+**Important:** Configure a MySQL-compatible database with the tables and columns expected by the application before starting the backend. For remote database connections, configure the appropriate TLS certificate path.
 
--   Website: `http://127.0.0.1:8000/`
--   API health check: `http://127.0.0.1:8000/health`
--   Interactive API documentation: `http://127.0.0.1:8000/docs`
+Never commit your `.env` file or expose API credentials in public repositories.
 
-## API endpoints
+### 5. Run the application
 
-  Method   Endpoint              Purpose
-  -------- --------------------- ----------------------------------
-  GET      `/`                   Serves the main page
-  GET      `/health`             Health check
-  POST     `/register`           Creates a user account
-  POST     `/login`              Authenticates a user
-  POST     `/token`              OAuth2-compatible token endpoint
-  POST     `/logout`             Revokes the current token
-  GET      `/users/me`           Returns the authenticated user
-  POST     `/generate`           Creates an image-generation job
-  GET      `/jobs/{job_id}`      Retrieves job status and result
-  GET      `/history`            Lists completed generation jobs
-  DELETE   `/history/{job_id}`   Deletes a history item
+```bash
+uvicorn main:app --host 0.0.0.0 --port 8000
+```
 
-Interactive request/response schemas are available at `/docs` while the
-API is running.
+Open the application at:
+
+```text
+http://localhost:8000
+```
+
+API documentation:
+
+```text
+http://localhost:8000/docs
+```
 
 ## Deployment
 
-The application needs a Python web service and a **remotely accessible
-MySQL database**. A simple deployment plan is:
+StudioAI is deployed on Render.
 
-1.  Provision a managed MySQL database with network access from your
-    hosting provider.
+**Live application:**  https://studioai-2q8x.onrender.com/
 
-2.  Import your verified local database schema into it.
+The deployed service uses environment variables for database credentials, authentication configuration, and external service credentials. Configure these in the hosting platform rather than committing secrets to the repository.
 
-3.  Deploy this repository as a Python web service.
+## Future Improvements
 
-4.  Set the database credentials, AI provider keys, and JWT secret as
-    hosting-provider environment variables.
-
-5.  Use this start command, if the host provides a `PORT` environment
-    variable:
-
-    ``` bash
-    uvicorn main:app --host 0.0.0.0 --port $PORT
-    ```
-
-6.  Test `/health`, registration, login, image generation, job polling,
-    and history on the deployed URL.
-
-Before public deployment, verify that the frontend assets are served
-correctly. The current root route returns `index.html`; ensure
-`/style.css` and `/script.js` are also reachable by the browser (for
-example, by mounting a FastAPI `StaticFiles` directory or adding
-explicit static-file routes). Also review CORS settings, JWT secret
-handling, database permissions, error responses, and rate limits before
-opening the service to public users.
-
-## Security checklist
-
--   Never commit `.env`, API keys, database passwords, or JWT secrets.
--   Use a strong, unique JWT signing secret stored in hosting
-    environment variables.
--   Restrict CORS to the deployed frontend origin rather than allowing
-    every origin.
--   Use a dedicated database user with only the permissions the
-    application needs.
--   Use HTTPS in production.
--   Add request validation, rate limiting, and safe error handling
-    before public release.
--   Avoid returning stack traces or internal configuration details to
-    clients.
-
-## Current deployment prerequisites / known gaps
-
--   A database schema export or migration script needs to be added to
-    the repository.
--   Static asset serving must be verified for the deployed FastAPI app.
--   The image-generation provider path should be made consistent with
-    the intended product behaviour: the current `/generate` route uses a
-    Pollinations image URL rather than calling the Gemini Imagen/DALL·E
-    helper chain.
--   Production secrets, CORS, database access, and error handling need a
-    deployment review.
+- Improve image-generation performance and reliability.
+- Add more image-generation models and visual styles.
+- Introduce additional customization options.
+- Improve the user workspace and generation-management experience.
+- Add more advanced image-editing capabilities.
 
 ## Author
 
-**Suraj Kumar**
+**Suraj Kumar**  Computer Science and Engineering Student
 
--   GitHub: [@surajgupta130906](https://github.com/surajgupta130906)
--   Project repository:
-    [studioAi](https://github.com/surajgupta130906/studioAi)
+- GitHub: [@surajgupta130906](https://github.com/surajgupta130906)
+- Project Repository: [StudioAI](https://github.com/surajgupta130906/studioAi)
+- Live Demo: [StudioAI Engine](https://studioai-2q8x.onrender.com/)
 
-------------------------------------------------------------------------
+---
 
-If you find this project useful, feel free to explore the source code
-and share feedback.
+*Built as a practical project exploring AI-powered image generation, backend development, authentication, database integration, and cloud deployment.*
