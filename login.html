@@ -62,7 +62,8 @@
     </div>
 
 <script>
-    let isSignUpMode = false;
+   let isSignUpMode = false;
+let isAuthenticating = false;
 
     function toggleAuthView() {
         isSignUpMode = !isSignUpMode;
@@ -79,53 +80,71 @@
             : 'Don\'t have an account? <a href="#" onclick="toggleAuthView()" class="text-primary text-decoration-none fw-bold">Sign Up</a>';
     }
 
-    async function executeAuthentication(event) {
-        event.preventDefault();
 
-        const email = document.getElementById('auth_email_address').value.trim();
-        const password = document.getElementById('auth_user_password').value.trim();
-        const username = document.getElementById('auth_full_name') ? document.getElementById('auth_full_name').value.trim() : '';
+async function executeAuthentication(event) {
+    event.preventDefault();
 
-       // const API_BASE = "http://127.0.0.1:8000";
-       const API_BASE = window.location.origin;
-        const endpoint = isSignUpMode ? `${API_BASE}/register` : `${API_BASE}/login`;
+    // Prevent multiple submissions
+    if (isAuthenticating) return;
 
-        const payload = isSignUpMode
-            ? { username: username || email.split('@')[0], email: email, password: password }
-            : { email: email, password: password };
+    isAuthenticating = true;
 
-        try {
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+    const submitBtn = document.getElementById('auth-submit-btn');
+  //  const originalHTML = submitBtn.innerHTML;
 
-            const result = await response.json();
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Please wait...';
 
-            if (!response.ok) {
-                // Show exact error message from backend
-                alert(result.detail || "Authentication failed.");
-                return;
-            }
+    const email = document.getElementById('auth_email_address').value.trim();
+    const password = document.getElementById('auth_user_password').value.trim();
+    const username = document.getElementById('auth_full_name').value.trim();
 
-            if (isSignUpMode) {
-                alert("Account created successfully! Please sign in with your credentials.");
-                toggleAuthView();
-            } else {
-                // Save JWT bearer token and user email for session verification
-                sessionStorage.setItem('access_token', result.access_token);
-                sessionStorage.setItem('active_user_email', result.user.email);
+    const API_BASE = window.location.origin;
+    const endpoint = isSignUpMode
+        ? `${API_BASE}/register`
+        : `${API_BASE}/login`;
 
-                // Redirect to main dashboard
-                window.location.href = '/';
-            }
+    const payload = isSignUpMode
+        ? { username: username || email.split('@')[0], email, password }
+        : { email, password };
 
-        } catch (err) {
-            console.error("Auth Error:", err);
-            alert("Unable to reach backend server. Ensure FastAPI is running on port 8000.");
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.detail || "Authentication failed.");
+            return;
         }
+
+        if (isSignUpMode) {
+            alert("Account created successfully! Please sign in.");
+            toggleAuthView();
+        } else {
+            sessionStorage.setItem('access_token', result.access_token);
+            sessionStorage.setItem('active_user_email', result.user.email);
+
+            window.location.href = '/';
+            return;
+        }
+
+    } catch (err) {
+        console.error("Auth Error:", err);
+        alert("Unable to reach backend server. Please try again.");
+    } finally {
+        isAuthenticating = false;
+        submitBtn.disabled = false;
+
+        submitBtn.innerHTML = isSignUpMode
+            ? '<i class="bi bi-person-plus me-1"></i> Register Account'
+            : '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In';
     }
+}
 
     document.getElementById('auth-switch-link').addEventListener('click', function(event) {
     event.preventDefault();
