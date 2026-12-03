@@ -18,6 +18,40 @@ StudioAI combines a lightweight frontend with a Python backend and external AI a
 
 Users can enter a subject, provide additional details, choose visual settings, and submit a generation request. The backend enhances the prompt, processes the image-generation job, stores the resulting image, and makes it available in the user's workspace.
 
+## Application Screenshots
+
+### Dashboard
+
+The main workspace for configuring image-generation settings and creating visual assets.
+
+\<p align="center">
+&#x20; \<img src="screenshots/Dashboard.png" alt="StudioAI Dashboard" width="100%">
+\</p>
+
+### Generation History
+
+View, filter, and manage previously generated images.
+
+\<p align="center">
+&#x20; \<img src="screenshots/History.png" alt="StudioAI Generation History" width="100%">
+\</p>
+
+### Community Showcase
+
+Explore generated visuals and discover prompts for creative inspiration.
+
+\<p align="center">   \<img src="screenshots/Showcase.png" alt="StudioAI Community Showcase" width="100%"> \</p>
+
+### User Profile
+
+Manage account information and view personal workspace details.
+
+\<p align="center">
+&#x20; \<img src="screenshots/Profile.png" alt="StudioAI User Profile" width="100%">
+\</p>
+
+
+
 ## Features
 
 - **AI Image Generation:** Generate visual assets using Cloudflare Workers AI with the FLUX.1 Schnell model.
@@ -60,19 +94,25 @@ Users can enter a subject, provide additional details, choose visual settings, a
 ```text
 studioai/
 │
-├── main.py                 # FastAPI application and API routes
-├── ai_service.py           # Prompt enhancement and image generation
-├── auth.py                 # JWT authentication and password hashing
-├── database.py             # Database connection configuration
+├── main.py
+├── ai_service.py
+├── auth.py
+├── database.py
 │
-├── index.html              # Main application interface
-├── login.html              # Login and registration interface
+├── index.html
+├── login.html
 │
 ├── static/
-│   ├── style.css           # Application styling
-│   └── script.js           # Frontend functionality
+│   ├── style.css
+│   └── script.js
 │
-├── requirements.txt        # Python dependencies
+├── screenshots/
+│   ├── Dashboard.png
+│   ├── History.png
+│   ├── Showcase.png
+│   └── Profile.png
+│
+├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
