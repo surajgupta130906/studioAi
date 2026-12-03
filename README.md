@@ -24,33 +24,33 @@ Users can enter a subject, provide additional details, choose visual settings, a
 
 The main workspace for configuring image-generation settings and creating visual assets.
 
-\<p align="center">
-&#x20; \<img src="screenshots/Dashboard.png" alt="StudioAI Dashboard" width="100%">
-\</p>
+<p align="center">
+  <img src="screenshots/Dashboard.png" alt="StudioAI Dashboard" width="100%">
+</p>
 
 ### Generation History
 
 View, filter, and manage previously generated images.
 
-\<p align="center">
-&#x20; \<img src="screenshots/History.png" alt="StudioAI Generation History" width="100%">
-\</p>
+<p align="center">
+  <img src="screenshots/History.png" alt="StudioAI Generation History" width="100%">
+</p>
 
 ### Community Showcase
 
 Explore generated visuals and discover prompts for creative inspiration.
 
-\<p align="center">   \<img src="screenshots/Showcase.png" alt="StudioAI Community Showcase" width="100%"> \</p>
+<p align="center">
+  <img src="screenshots/Showcase.png" alt="StudioAI Community Showcase" width="100%">
+</p>
 
 ### User Profile
 
 Manage account information and view personal workspace details.
 
-\<p align="center">
-&#x20; \<img src="screenshots/Profile.png" alt="StudioAI User Profile" width="100%">
-\</p>
-
-
+<p align="center">
+  <img src="screenshots/Profile.png" alt="StudioAI User Profile" width="100%">
+</p>
 
 ## Features
 
