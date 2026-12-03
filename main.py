@@ -110,7 +110,7 @@ def get_current_user(token: str = Depends(auth.oauth2_scheme)):
     with get_db() as conn:
         with conn.cursor(dictionary=True) as cursor:
             cursor.execute(
-                "SELECT id, username, email, display_name FROM users WHERE username = %s OR email = %s",
+                "SELECT id, username, email FROM users WHERE username = %s OR email = %s",
                 (username, username)
             )
 
@@ -122,9 +122,10 @@ def get_current_user(token: str = Depends(auth.oauth2_scheme)):
                     detail="User not found"
                 )
 
-            user["display_name"] = user.get("display_name") or user["username"]
+            user["display_name"] = user["username"]
 
             return user
+
 # -------------------------------------------------------------------
 # Authentication Endpoints
 # -------------------------------------------------------------------
@@ -160,7 +161,7 @@ def login(credentials: UserLogin):
     with get_db() as conn:
         with conn.cursor(dictionary=True) as cursor:
             cursor.execute(
-                "SELECT id, username, email, display_name, hashed_password, "
+                "SELECT id, username, email,  hashed_password, "
                 "DATE_FORMAT(created_at, '%%b %%Y') as join_date "
                 "FROM users WHERE email = %s",
                 (credentials.email,)
